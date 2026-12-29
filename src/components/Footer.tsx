@@ -75,7 +75,7 @@ export default function Footer() {
                                 fill="#fbbc04"
                             />
                         </svg>
-                        豫ICP备2026031040号-1
+
                     </a>
                 </div>
             </div>
