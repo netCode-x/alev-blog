@@ -29,7 +29,7 @@ export default function Footer() {
                             </span>
                             领域很感兴趣，从小就希望有一个属于自己的网站，在
                             <span className={`${styles.highlightAlt} ${styles.delay2}`}>
-                                2017年
+                                2026年
                             </span>
                             时候成功进入
                             <span className={`${styles.highlight} ${styles.delay3}`}>
@@ -75,7 +75,7 @@ export default function Footer() {
                                 fill="#fbbc04"
                             />
                         </svg>
-                        豫ICP备2020031040号-1
+                        豫ICP备2026031040号-1
                     </a>
                 </div>
             </div>
