@@ -1,0 +1,545 @@
+.detailPage {
+  background: var(--bg);
+  min-height: 100vh;
+}
+
+/* ================= 顶部封面 Hero ================= */
+.hero {
+  position: relative;
+  width: 100%;
+  min-height: clamp(380px, 50vh, 520px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  background: #0f172a;
+}
+
+.heroBg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 42%;
+  filter: saturate(0.92);
+  transform: scale(1.02);
+}
+
+.heroOverlay {
+  position: absolute;
+  inset: 0;
+  background:
+          radial-gradient(circle at 50% 35%, rgba(15, 23, 42, 0.2), rgba(15, 23, 42, 0.62) 80%),
+          linear-gradient(180deg, rgba(15, 23, 42, 0.45) 0%, rgba(15, 23, 42, 0.32) 55%, rgba(15, 23, 42, 0.72) 100%);
+}
+
+.heroContent {
+  position: relative;
+  z-index: 3;
+  max-width: 860px;
+  padding: 56px 24px 124px;
+  text-align: center;
+  color: #fff;
+}
+
+.heroTitle {
+  margin: 0 0 22px;
+  font-size: clamp(1.55rem, 3.4vw, 2.35rem);
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  line-height: 1.3;
+  color: #ffffff;
+  text-shadow: 0 6px 26px rgba(0, 0, 0, 0.55);
+}
+
+.heroMeta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 10px 14px;
+  font-size: 0.84rem;
+  color: rgba(241, 245, 249, 0.9);
+}
+
+.metaPill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: rgba(15, 23, 42, 0.42);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.4);
+}
+
+/* ================= 底部动态波浪 ================= */
+.heroWave {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  height: clamp(86px, 9vw, 120px);
+  z-index: 4;
+  pointer-events: none;
+  overflow: hidden;
+
+  /* 底部柔和渐变，与页面背景融合，避免灰白硬边 */
+  &::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    background: linear-gradient(
+                    to top,
+                    var(--bg) 0%,
+                    var(--bg) 20%,
+                    rgba(241, 245, 249, 0.45) 58%,
+                    transparent 100%
+    );
+    pointer-events: none;
+  }
+}
+
+.heroWaveSvg {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 200%;
+  height: 100%;
+  will-change: transform;
+}
+
+.waveBack {
+  opacity: 0.85;
+  animation: waveFlow 18s linear infinite;
+}
+
+.waveMid {
+  opacity: 0.92;
+  animation: waveFlowReverse 12s linear infinite;
+}
+
+.waveFront {
+  animation: waveFlow 8s linear infinite;
+}
+
+@keyframes waveFlow {
+  0% {
+    transform: translateX(0);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
+}
+
+@keyframes waveFlowReverse {
+  0% {
+    transform: translateX(-50%);
+  }
+  100% {
+    transform: translateX(0);
+  }
+}
+
+/* ================= 正文内容区 ================= */
+.contentWrap {
+  max-width: 860px;
+  margin: 0 auto;
+  padding: 32px 20px 80px;
+}
+
+.summaryBox {
+  position: relative;
+  padding: 20px 24px;
+  margin-bottom: 34px;
+  border-radius: 14px;
+  background: var(--bg-soft);
+  border: 1px solid var(--border);
+  border-left: 4px solid var(--primary);
+  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.04);
+}
+
+.summaryLabel {
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--primary);
+  margin-bottom: 8px;
+  letter-spacing: 0.04em;
+}
+
+.summaryText {
+  margin: 0;
+  font-size: 0.95rem;
+  line-height: 1.75;
+  color: var(--text-soft);
+}
+
+.bodyHeader {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-bottom: 18px;
+  margin-bottom: 26px;
+  border-bottom: 1px solid var(--border);
+
+  h2 {
+    margin: 0;
+    font-size: 1.35rem;
+    color: var(--text);
+  }
+}
+
+.tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.tag {
+  padding: 4px 12px;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  color: var(--primary);
+  background: var(--primary-soft);
+}
+
+/* ================= Markdown 正文 ================= */
+.postBody {
+  font-size: 1rem;
+  line-height: 1.9;
+  color: var(--text);
+  word-break: break-word;
+
+  > :first-child {
+    margin-top: 0;
+  }
+
+  > :last-child {
+    margin-bottom: 0;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
+    margin: 1.8em 0 0.7em;
+    color: var(--text);
+    font-weight: 700;
+    line-height: 1.4;
+  }
+
+  h1 {
+    font-size: 1.6rem;
+  }
+
+  h2 {
+    font-size: 1.35rem;
+    padding-bottom: 0.3em;
+    border-bottom: 1px solid var(--border);
+  }
+
+  h3 {
+    font-size: 1.15rem;
+  }
+
+  h4 {
+    font-size: 1rem;
+  }
+
+  p {
+    margin: 0 0 1em;
+  }
+
+  a {
+    color: var(--primary);
+    text-decoration: none;
+    word-break: break-word;
+
+    &:hover {
+      text-decoration: underline;
+    }
+  }
+
+  strong {
+    color: var(--text);
+    font-weight: 700;
+  }
+
+  ul,
+  ol {
+    margin: 0 0 1em;
+    padding-left: 1.5em;
+  }
+
+  li {
+    margin: 0.3em 0;
+
+    &::marker {
+      color: var(--text-soft);
+    }
+  }
+
+  blockquote {
+    margin: 1.2em 0;
+    padding: 0.7em 1em;
+    border-left: 4px solid var(--primary);
+    background: var(--bg-soft);
+    color: var(--text-soft);
+    border-radius: 0 10px 10px 0;
+
+    p:last-child {
+      margin-bottom: 0;
+    }
+  }
+
+  hr {
+    margin: 2em 0;
+    border: none;
+    border-top: 1px solid var(--border);
+  }
+
+  img {
+    display: block;
+    max-width: 100%;
+    height: auto;
+    margin: 1.2em auto;
+    border-radius: 12px;
+  }
+
+  table {
+    display: block;
+    width: 100%;
+    margin: 1.2em 0;
+    overflow-x: auto;
+    border-collapse: collapse;
+    font-size: 0.92rem;
+  }
+
+  th,
+  td {
+    padding: 8px 12px;
+    border: 1px solid var(--border);
+    text-align: left;
+  }
+
+  th {
+    background: var(--bg-soft);
+    font-weight: 600;
+  }
+
+  /* 行内代码 */
+  :not(pre) > code {
+    padding: 0.15em 0.45em;
+    font-family: 'JetBrains Mono', 'Fira Code', Consolas, monospace;
+    font-size: 0.88em;
+    color: var(--primary);
+    background: var(--bg-soft);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+  }
+}
+
+/* ================= 代码块容器 ================= */
+.codeBlock {
+  margin: 1.2em 0;
+  border-radius: 12px;
+  overflow: hidden;
+  background: #0f172a;
+  border: 1px solid rgba(148, 163, 184, 0.2);
+  box-shadow: 0 10px 26px rgba(2, 6, 15, 0.16);
+
+  pre {
+    margin: 0;
+    padding: 16px 18px;
+    overflow-x: auto;
+    background: #0f172a;
+    color: #e2e8f0;
+    font-family: 'JetBrains Mono', 'Fira Code', Consolas, monospace;
+    font-size: 0.88rem;
+    line-height: 1.65;
+
+    &::-webkit-scrollbar {
+      height: 8px;
+    }
+
+    &::-webkit-scrollbar-thumb {
+      background: rgba(148, 163, 184, 0.35);
+      border-radius: 999px;
+    }
+
+    code {
+      font-family: inherit;
+      font-size: inherit;
+      line-height: inherit;
+      background: transparent;
+      border: none;
+      padding: 0;
+      color: inherit;
+    }
+
+    /* 覆盖 highlight.js 默认背景与内边距 */
+    code.hljs {
+      display: block;
+      padding: 0;
+      overflow-x: visible;
+      background: transparent;
+    }
+  }
+}
+
+.codeBlockBar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 14px;
+  background: rgba(148, 163, 184, 0.1);
+  border-bottom: 1px solid rgba(148, 163, 184, 0.16);
+}
+
+.codeLang {
+  font-family: 'JetBrains Mono', 'Fira Code', Consolas, monospace;
+  font-size: 0.72rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: rgba(148, 163, 184, 0.9);
+  user-select: none;
+}
+
+.codeCopyBtn {
+  padding: 3px 10px;
+  border-radius: 999px;
+  border: 1px solid rgba(148, 163, 184, 0.28);
+  background: rgba(15, 23, 42, 0.55);
+  color: rgba(226, 232, 240, 0.86);
+  font-size: 0.72rem;
+  line-height: 1.4;
+  cursor: pointer;
+  transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+
+  &:hover {
+    color: #ffffff;
+    border-color: rgba(147, 197, 253, 0.6);
+    background: rgba(37, 99, 235, 0.35);
+  }
+
+  &:focus-visible {
+    outline: 2px solid #7dd3fc;
+    outline-offset: 2px;
+  }
+}
+
+/* 读屏专用提示 */
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.backRow {
+  margin-top: 48px;
+  padding-top: 24px;
+  border-top: 1px solid var(--border);
+  display: flex;
+  justify-content: center;
+}
+
+.notFound {
+  padding: 100px 20px;
+  text-align: center;
+
+  h1 {
+    margin: 0 0 10px;
+    font-size: 1.8rem;
+  }
+
+  p {
+    margin: 0 0 24px;
+    color: var(--text-soft);
+  }
+}
+
+/* ================= 响应式 ================= */
+@include sm-down {
+  .hero {
+    min-height: 340px;
+  }
+
+  .heroContent {
+    padding: 40px 18px 104px;
+  }
+
+  .heroTitle {
+    font-size: 1.35rem;
+    margin-bottom: 16px;
+  }
+
+  .heroMeta {
+    gap: 8px;
+    font-size: 0.76rem;
+  }
+
+  .metaPill {
+    padding: 4px 10px;
+  }
+
+  .heroWave {
+    height: 76px;
+  }
+
+  .contentWrap {
+    padding: 24px 16px 60px;
+  }
+
+  .summaryBox {
+    padding: 16px 18px;
+    margin-bottom: 26px;
+  }
+
+  .postBody {
+    font-size: 0.96rem;
+    line-height: 1.85;
+  }
+
+  .codeBlock {
+    margin: 1em 0;
+    border-radius: 10px;
+
+    pre {
+      padding: 12px 14px;
+      font-size: 0.8rem;
+    }
+  }
+
+  .codeBlockBar {
+    padding: 7px 12px;
+  }
+
+  .codeCopyBtn {
+    font-size: 0.68rem;
+    padding: 3px 8px;
+  }
+}
+
+/* ================= 减少动态效果 ================= */
+@media (prefers-reduced-motion: reduce) {
+  .waveBack,
+  .waveMid,
+  .waveFront {
+    animation: none;
+  }
+}

@@ -1,0 +1,14 @@
+.layout {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
+
+.layoutMain {
+  flex: 1;
+  padding: 0 0 24px;
+}
+
+.withNavOffset {
+  padding-top: 64px;
+}

@@ -1,0 +1,288 @@
+.admin {
+  background: var(--bg);
+  border-radius: 22px;
+  padding: 40px;
+  margin: 24px auto 60px;
+  box-shadow: var(--shadow);
+  border: 1px solid var(--border);
+  max-width: 920px;
+}
+
+.header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 28px;
+  border-bottom: 1px solid var(--border);
+  padding-bottom: 20px;
+
+  h1 {
+    margin: 0;
+    font-size: 1.45rem;
+  }
+
+  input {
+    height: 36px;
+    padding: 0 12px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: var(--bg-soft);
+    color: var(--text);
+    font-size: 0.88rem;
+    outline: none;
+    transition: border-color $transition, box-shadow $transition;
+
+    &:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px var(--primary-soft);
+    }
+  }
+
+  button:not(.btn) {
+    height: 36px;
+    padding: 0 14px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: transparent;
+    color: var(--text-soft);
+    font-size: 0.86rem;
+    cursor: pointer;
+    transition: background $transition, color $transition, border-color $transition;
+
+    &:hover {
+      background: var(--bg-soft);
+      color: var(--text);
+      border-color: var(--primary);
+    }
+  }
+}
+
+.tableContainer {
+  overflow-x: auto;
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+
+  th,
+  td {
+    padding: 16px;
+    text-align: left;
+    border-bottom: 1px solid var(--border);
+  }
+
+  th {
+    background: var(--bg-soft);
+    font-weight: 600;
+    color: var(--text-soft);
+    font-size: 0.9rem;
+  }
+
+  td {
+    font-size: 0.95rem;
+  }
+
+  .titleCell {
+    font-weight: 600;
+    color: var(--primary);
+  }
+}
+
+.actions {
+  display: flex;
+  gap: 8px;
+
+  button {
+    background: transparent;
+    border: 1px solid transparent;
+    cursor: pointer;
+    font-size: 0.88rem;
+    color: var(--primary);
+    padding: 5px 10px;
+    border-radius: 8px;
+    transition: background $transition, border-color $transition;
+
+    &:hover {
+      background: var(--primary-soft);
+    }
+  }
+
+  .deleteBtn {
+    color: #e53e3e;
+
+    &:hover {
+      background: rgba(229, 62, 62, 0.1);
+    }
+  }
+}
+
+.pagination {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+  margin-top: 16px;
+
+  button {
+    padding: 6px 12px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: var(--bg);
+    color: var(--text);
+    font-size: 0.84rem;
+    cursor: pointer;
+    transition: border-color $transition, color $transition;
+
+    &:hover:not(:disabled) {
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    &:disabled {
+      opacity: 0.42;
+      cursor: not-allowed;
+    }
+  }
+}
+
+.editForm {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.formGroup {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+
+  label {
+    font-weight: 600;
+    font-size: 0.9rem;
+    color: var(--text-soft);
+  }
+
+  input,
+  textarea,
+  select {
+    width: 100%;
+    padding: 12px 14px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: var(--bg-soft);
+    color: var(--text);
+    font-family: inherit;
+    font-size: 0.95rem;
+    outline: none;
+    transition: border-color $transition, box-shadow $transition;
+
+    &:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px var(--primary-soft);
+    }
+  }
+
+  select {
+    padding: 10px 12px;
+    cursor: pointer;
+  }
+
+  textarea {
+    resize: vertical;
+    line-height: 1.6;
+  }
+}
+
+.checkboxRow {
+  display: flex;
+  flex-direction: row;
+  gap: 16px;
+  align-items: center;
+
+  label {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-weight: 500;
+    color: var(--text);
+    cursor: pointer;
+
+    input[type='checkbox'] {
+      width: auto;
+      padding: 0;
+      margin: 0;
+      box-shadow: none;
+      cursor: pointer;
+    }
+  }
+}
+
+.tagOptions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+
+  label {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 5px 10px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: var(--bg-soft);
+    font-size: 0.84rem;
+    font-weight: 500;
+    cursor: pointer;
+    user-select: none;
+    transition: border-color $transition, background $transition;
+
+    &:hover {
+      border-color: var(--primary);
+    }
+
+    input[type='checkbox'] {
+      width: auto;
+      padding: 0;
+      margin: 0;
+      box-shadow: none;
+      cursor: pointer;
+    }
+  }
+}
+
+.formActions {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 20px;
+}
+
+.cancelBtn {
+  background: transparent;
+  border: 1px solid var(--border);
+  color: var(--text-soft);
+  padding: 8px 16px;
+  border-radius: $radius-sm;
+  cursor: pointer;
+  transition: all $transition;
+
+  &:hover {
+    background: var(--bg-soft);
+    color: var(--text);
+  }
+}
+
+@include sm-down {
+  .admin {
+    padding: 24px 18px;
+    margin: 16px auto 40px;
+  }
+
+  .header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+  }
+}

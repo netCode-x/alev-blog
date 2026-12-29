@@ -1,0 +1,420 @@
+.footer {
+  position: relative;
+  background: var(--bg);
+  color: var(--text);
+  border-top: 1px solid var(--border);
+}
+
+.mascotShelf {
+  position: relative;
+  height: 72px;
+  border-bottom: 1px solid var(--border);
+  overflow: visible;
+}
+
+.middle {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 52px 24px 48px;
+}
+
+.profile {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 24px;
+  width: 100%;
+  max-width: 820px;
+}
+
+.avatar {
+  position: relative;
+  width: 64px;
+  height: 64px;
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  font-size: 2.15rem;
+  background: linear-gradient(145deg, #ffffff, #eef4ff);
+  border: 2px solid rgba(59, 130, 246, 0.18);
+  box-shadow:
+          0 10px 24px rgba(59, 130, 246, 0.16),
+          inset 0 1px 0 rgba(255, 255, 255, 0.9);
+  overflow: visible;
+  animation: avatarBob 4.2s ease-in-out infinite;
+
+  img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    border-radius: 50%;
+  }
+}
+
+.avatarEmoji {
+  position: relative;
+  z-index: 2;
+  line-height: 1;
+  display: inline-block;
+  animation: emojiWave 3.6s ease-in-out infinite;
+}
+
+.avatarGlow {
+  position: absolute;
+  inset: -6px;
+  z-index: 1;
+  border-radius: 50%;
+  background: conic-gradient(
+                  from 0deg,
+                  rgba(59, 130, 246, 0.32),
+                  rgba(139, 92, 246, 0.28),
+                  rgba(236, 72, 153, 0.24),
+                  rgba(59, 130, 246, 0.32)
+  );
+  filter: blur(10px);
+  opacity: 0.75;
+  animation: avatarGlowSpin 8s linear infinite;
+  pointer-events: none;
+}
+
+.bioBubble {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  max-width: 680px;
+  padding: 20px 26px 20px 28px;
+  border-radius: 18px;
+  background:
+          radial-gradient(circle at 0% 0%, rgba(59, 130, 246, 0.09), transparent 46%),
+          radial-gradient(circle at 100% 100%, rgba(139, 92, 246, 0.08), transparent 48%),
+          linear-gradient(135deg, rgba(255, 255, 255, 0.92), rgba(248, 250, 255, 0.86));
+  border: 1px solid rgba(148, 163, 184, 0.24);
+  box-shadow:
+          0 12px 30px rgba(15, 23, 42, 0.055),
+          inset 0 1px 0 rgba(255, 255, 255, 0.85);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  transition:
+          transform 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+          box-shadow 0.35s ease,
+          border-color 0.35s ease;
+
+  &::before {
+    content: '';
+    position: absolute;
+    left: -7px;
+    top: 50%;
+    width: 14px;
+    height: 14px;
+    background: linear-gradient(135deg, rgba(255, 255, 255, 0.94), rgba(244, 248, 255, 0.9));
+    border-left: 1px solid rgba(148, 163, 184, 0.24);
+    border-bottom: 1px solid rgba(148, 163, 184, 0.24);
+    transform: translateY(-50%) rotate(45deg);
+    border-radius: 2px;
+    transition: border-color 0.35s ease;
+  }
+
+  &:hover {
+    transform: translateY(-3px);
+    border-color: rgba(59, 130, 246, 0.38);
+    box-shadow:
+            0 16px 36px rgba(59, 130, 246, 0.12),
+            inset 0 1px 0 rgba(255, 255, 255, 0.95);
+
+    &::before {
+      border-color: rgba(59, 130, 246, 0.38);
+    }
+  }
+}
+
+.bioQuote {
+  position: absolute;
+  left: 10px;
+  top: -12px;
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: 3.4rem;
+  line-height: 1;
+  color: rgba(59, 130, 246, 0.16);
+  user-select: none;
+  pointer-events: none;
+}
+
+.bioSparkle {
+  position: absolute;
+  right: 16px;
+  top: 12px;
+  font-size: 0.85rem;
+  color: rgba(139, 92, 246, 0.5);
+  animation: sparklePulse 2.8s ease-in-out infinite;
+  pointer-events: none;
+  user-select: none;
+}
+
+.bio {
+  position: relative;
+  z-index: 1;
+  margin: 0;
+  font-family:
+          'LXGW WenKai',
+          'MiSans',
+          'HarmonyOS Sans SC',
+          'PingFang SC',
+          'Microsoft YaHei',
+          system-ui,
+          -apple-system,
+          sans-serif;
+  font-size: 0.96rem;
+  font-weight: 500;
+  line-height: 1.95;
+  letter-spacing: 0.025em;
+  color: var(--text-soft);
+  text-align: left;
+  word-break: break-word;
+}
+
+.highlight,
+.highlightAlt {
+  display: inline-block;
+  margin: 0 2px;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  background-size: 280% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation:
+          gradientFlow 4.2s linear infinite,
+          wordFloat 3.8s ease-in-out infinite;
+  transition: transform 0.25s ease, filter 0.25s ease;
+  will-change: transform, background-position;
+
+  &:hover {
+    transform: translateY(-2px) scale(1.06) rotate(-1deg);
+    filter: drop-shadow(0 4px 10px rgba(59, 130, 246, 0.28));
+  }
+}
+
+.highlight {
+  background-image: linear-gradient(
+                  90deg,
+                  #2563eb 0%,
+                  #3b82f6 22%,
+                  #8b5cf6 48%,
+                  #ec4899 72%,
+                  #2563eb 100%
+  );
+}
+
+.highlightAlt {
+  background-image: linear-gradient(
+                  90deg,
+                  #ea580c 0%,
+                  #f59e0b 24%,
+                  #ec4899 50%,
+                  #6366f1 76%,
+                  #ea580c 100%
+  );
+}
+
+.delay1 {
+  animation-delay: 0s, 0s;
+}
+
+.delay2 {
+  animation-delay: 0s, 0.45s;
+}
+
+.delay3 {
+  animation-delay: 0s, 0.9s;
+}
+
+.delay4 {
+  animation-delay: 0s, 1.35s;
+}
+
+.delay5 {
+  animation-delay: 0s, 1.8s;
+}
+
+@keyframes gradientFlow {
+  0% {
+    background-position: 0% 50%;
+  }
+  100% {
+    background-position: 280% 50%;
+  }
+}
+
+@keyframes wordFloat {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-2.5px);
+  }
+}
+
+@keyframes avatarBob {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-5px);
+  }
+}
+
+@keyframes emojiWave {
+  0%,
+  100% {
+    transform: rotate(-4deg) scale(1);
+  }
+  50% {
+    transform: rotate(4deg) scale(1.04);
+  }
+}
+
+@keyframes avatarGlowSpin {
+  0% {
+    transform: rotate(0deg);
+  }
+  100% {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes sparklePulse {
+  0%,
+  100% {
+    opacity: 0.35;
+    transform: scale(0.9) rotate(0deg);
+  }
+  50% {
+    opacity: 0.9;
+    transform: scale(1.15) rotate(18deg);
+  }
+}
+
+.icp {
+  margin-top: 24px;
+  text-align: center;
+
+  a {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.84rem;
+    color: var(--text-soft);
+    transition: color $transition;
+
+    &:hover {
+      color: var(--primary);
+    }
+  }
+}
+
+.icpBadge {
+  flex-shrink: 0;
+}
+
+.bottomBar {
+  border-top: 1px solid var(--border);
+  padding: 20px 20px 24px;
+  display: flex;
+  justify-content: center;
+}
+
+.poweredBy {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 0.88rem;
+  color: var(--text-soft);
+}
+
+.thriveLogo {
+  width: 24px;
+  height: 24px;
+  display: grid;
+  place-items: center;
+  border-radius: 6px;
+  background: #2f80ed;
+  box-shadow: 0 2px 6px rgba(47, 128, 237, 0.3);
+}
+
+@include sm-down {
+  .mascotShelf {
+    height: 54px;
+  }
+
+  .middle {
+    padding: 34px 20px 30px;
+  }
+
+  .profile {
+    flex-direction: column;
+    text-align: center;
+    gap: 16px;
+  }
+
+  .avatar {
+    width: 58px;
+    height: 58px;
+    font-size: 1.95rem;
+  }
+
+  .bioBubble {
+    width: 100%;
+    max-width: 560px;
+    padding: 18px 18px 18px 20px;
+
+    &::before {
+      display: none;
+    }
+  }
+
+  .bio {
+    text-align: center;
+    font-size: 0.9rem;
+    line-height: 1.85;
+  }
+
+  .bioQuote {
+    left: 6px;
+    top: -10px;
+    font-size: 2.8rem;
+  }
+
+  .icp {
+    margin-top: 18px;
+  }
+
+  .bottomBar {
+    padding: 16px 20px 18px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .avatar,
+  .avatarEmoji,
+  .avatarGlow,
+  .highlight,
+  .highlightAlt,
+  .bioSparkle {
+    animation: none;
+  }
+
+  .highlight,
+  .highlightAlt {
+    background-position: 50% 50%;
+    color: var(--primary);
+  }
+
+  .bioBubble {
+    transition: none;
+  }
+}

@@ -1,0 +1,157 @@
+.mascotRow {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  perspective: 620px;
+  transform-style: preserve-3d;
+  pointer-events: none;
+  user-select: none;
+}
+
+/* 首页卡片内使用：跟随文档流 */
+.cardVariant {
+  gap: clamp(4px, 1vw, 10px);
+  padding: 0 12px;
+
+  .mascotItem {
+    width: clamp(40px, 4.8vw, 58px);
+    height: clamp(40px, 4.8vw, 58px);
+    margin-bottom: -2px;
+  }
+}
+
+/* 页脚底部停靠：固定在视口最下方，滑到底部时归位到 .mascotShelf */
+.footerVariant {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 40;
+  width: 100%;
+  max-width: 760px;
+  height: 72px;
+  margin: 0 auto;
+  padding: 0 20px;
+  gap: clamp(6px, 1.4vw, 16px);
+  align-items: flex-end;
+  justify-content: center;
+  overflow: visible;
+  pointer-events: none;
+  transform: translate3d(0, var(--dock-y, 0px), 0);
+  will-change: transform;
+
+  .mascotItem {
+    width: clamp(40px, 4.8vw, 54px);
+    height: clamp(40px, 4.8vw, 54px);
+    margin-bottom: -6px; /* 贴底时微探出视口下沿 */
+    transform-origin: 50% 100%;
+    transition: margin-bottom 0.2s ease;
+  }
+
+  /* 滑到页面底部、归位进页脚栏时的状态 */
+  &.isDocked {
+    .mascotItem {
+      margin-bottom: 0px; /* 收回探出部分，整齐坐在页脚边框栏中 */
+    }
+
+    .mascotItem::after {
+      opacity: calc(var(--sh-op) * 0.75);
+      bottom: 0;
+    }
+  }
+}
+
+.mascotItem {
+  --rx: 8deg;
+  --ty: 0px;
+  --sx: 1;
+  --sy: 0.94;
+  --rz: 0deg;
+  --sh-scale: 0.85;
+  --sh-op: 0.32;
+  --base-rot: 0deg;
+
+  position: relative;
+  display: inline-flex;
+  align-items: flex-end;
+  justify-content: center;
+  transform-origin: 50% 96%;
+  will-change: transform;
+  pointer-events: none;
+  transform:
+          translate3d(0, var(--ty), 0)
+          rotateX(var(--rx))
+          rotateZ(calc(var(--base-rot) + var(--rz)))
+          scaleX(var(--sx))
+          scaleY(var(--sy));
+
+  &::after {
+    content: '';
+    position: absolute;
+    left: 50%;
+    bottom: -1px;
+    width: 78%;
+    height: 8px;
+    border-radius: 50%;
+    background: rgba(15, 23, 42, 0.24);
+    filter: blur(3px);
+    transform: translateX(-50%) scaleX(var(--sh-scale));
+    opacity: var(--sh-op);
+    pointer-events: none;
+    z-index: 0;
+    transition: opacity 0.1s linear;
+  }
+}
+
+.mascotInner {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  display: inline-flex;
+  align-items: flex-end;
+  justify-content: center;
+  filter: drop-shadow(0 6px 10px rgba(15, 23, 42, 0.14));
+  transition: filter 0.18s ease;
+
+  .mascotItem:hover & {
+    filter: drop-shadow(0 10px 14px rgba(15, 23, 42, 0.22));
+  }
+}
+
+.mascotSvg {
+  width: 100%;
+  height: 100%;
+  display: block;
+  overflow: visible;
+}
+
+@include sm-down {
+  .footerVariant {
+    height: 54px;
+    padding: 0 10px;
+    gap: 4px;
+
+    .mascotItem {
+      width: 36px;
+      height: 36px;
+      margin-bottom: -4px;
+    }
+
+    &.isDocked .mascotItem {
+      margin-bottom: 0;
+    }
+  }
+
+  .cardVariant .mascotItem {
+    width: 34px;
+    height: 34px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mascotItem {
+    transform: rotateX(8deg) scaleY(0.94);
+  }
+}
