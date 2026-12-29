@@ -6,7 +6,7 @@ import { blogApi, type PostCardVO, type TagVO } from '@/api/blog';
 import styles from '@/pages/Home.module.scss';
 
 const PAGE_SIZE = 5;
-const FULL_CODE = 'console.log("Hello, ThriveX");';
+const FULL_CODE = 'console.log("Hello, world !");';
 const START_TEXT = 'console.log(';
 const SITE_START_DATE = new Date('2019-01-15T00:00:00');
 
