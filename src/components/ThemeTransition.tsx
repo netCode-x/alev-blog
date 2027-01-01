@@ -16,11 +16,11 @@ function buildArcPaths() {
     const w = typeof window !== 'undefined' ? window.innerWidth : 1440;
     const h = typeof window !== 'undefined' ? window.innerHeight : 900;
 
-    // 红框落点：顶部偏左区域（正上方红圈位置）
+    // 顶部落点
     const targetX = w * 0.445;
     const targetY = Math.max(56, h * 0.075);
 
-    // 右侧 -> 红框（匹配截图中红线：右下陡升，左上弧线收拢）
+    // 右侧 -> 顶部（太阳弧线）
     const rightStartX = w * 1.0;
     const rightStartY = h * 0.92;
     const rightC1X = w * 0.93;
@@ -34,7 +34,7 @@ function buildArcPaths() {
         1
     )} ${rightC2Y.toFixed(1)}, ${targetX.toFixed(1)} ${targetY.toFixed(1)}`;
 
-    // 左侧 -> 红框（对称弧度）
+    // 左侧 -> 顶部（月亮弧线）
     const leftStartX = 0;
     const leftStartY = h * 0.92;
     const leftC1X = w * 0.07;
@@ -128,6 +128,8 @@ export default function ThemeTransition({ mode, onSwapTheme, onFinish }: Props) 
         };
     }, [mode]);
 
+    // to-light：太阳升起 + 月亮落下（渐隐）
+    // to-dark ：太阳落下（渐隐） + 月亮升起
     const targetLight = mode === 'to-light';
 
     const cssVars = {
@@ -201,22 +203,25 @@ export default function ThemeTransition({ mode, onSwapTheme, onFinish }: Props) 
                 </svg>
             </div>
 
-            {/* 天体：沿弧线滑到红框位置并渐隐，不显示轨迹线 */}
-            {targetLight ? (
-                <div
-                    className={`${styles.celestial} ${styles.sun}`}
-                    aria-hidden="true"
-                />
-            ) : (
-                <div
-                    className={`${styles.celestial} ${styles.moon}`}
-                    aria-hidden="true"
-                >
-                    <span className={styles.crater1} />
-                    <span className={styles.crater2} />
-                    <span className={styles.crater3} />
-                </div>
-            )}
+            {/* 太阳：升起 or 落下（滑回起点并渐隐） */}
+            <div
+                className={`${styles.celestial} ${styles.sun} ${
+                    targetLight ? styles.sunRise : styles.sunSet
+                }`}
+                aria-hidden="true"
+            />
+
+            {/* 月亮：升起 or 落下（滑回起点并渐隐） */}
+            <div
+                className={`${styles.celestial} ${styles.moon} ${
+                    targetLight ? styles.moonSet : styles.moonRise
+                }`}
+                aria-hidden="true"
+            >
+                <span className={styles.crater1} />
+                <span className={styles.crater2} />
+                <span className={styles.crater3} />
+            </div>
         </div>
     );
 }

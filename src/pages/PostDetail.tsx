@@ -26,6 +26,10 @@ type AnchorProps = ComponentProps<'a'> & { node?: unknown };
 type ImgProps = ComponentProps<'img'> & { node?: unknown };
 type HeadingProps = ComponentProps<'h2'> & { node?: unknown };
 
+type RehypePluginsProp = NonNullable<
+    ComponentProps<typeof ReactMarkdown>['rehypePlugins']
+>;
+
 interface HastNode {
     type: string;
     tagName?: string;
@@ -40,14 +44,16 @@ export interface TocItem {
     level: number;
 }
 
-/* ---------------- Markdown 目录提取 ---------------- */
-
 function stripMarkdownInline(raw: string): string {
     return raw
-        .replace(/!\[([^\]]*)\]\([^)]+\)/g, '$1')
-        .replace(/\[([^\]]+)\]\([^)]+\)/g, '$1')
+        .replace(/!\[([^]]*)\]\([^)]+\)/g, '$1')
+        .replace(/\[([^]]+)\]\([^)]+\)/g, '$1')
         .replace(/`([^`]+)`/g, '$1')
-        .replace(/[*_~]/g, '')
+        .replace(/\*\*([^*]+)\*\*/g, '$1')
+        .replace(/\*([^*]+)\*/g, '$1')
+        .replace(/~~([^~]+)~~/g, '$1')
+        .replace(/^#{1,6}\s+/gm, '')
+        .replace(/^>\s?/gm, '')
         .replace(/\s+/g, ' ')
         .trim();
 }
@@ -115,7 +121,6 @@ function extractToc(markdown: string): TocItem[] {
             continue;
         }
 
-        // 兼容 Setext 标题：=== / ---
         const nextLine = lines[i + 1] ?? '';
         if (line.trim() && /^\s*(=+|-+)\s*$/.test(nextLine)) {
             const level = nextLine.trim().startsWith('=') ? 1 : 2;
@@ -132,15 +137,7 @@ function extractToc(markdown: string): TocItem[] {
     return items;
 }
 
-/* ---------------- rehype 插件：给标题写入稳定的 id ---------------- */
-
-function getHastText(node: HastNode): string {
-    if (node.type === 'text') return node.value ?? '';
-    if (!Array.isArray(node.children)) return '';
-    return node.children.map(getHastText).join('');
-}
-
-function rehypeHeadingIds(options: { toc: TocItem[] }) {
+function rehypeHeadingIds(options?: { toc?: TocItem[] }) {
     const toc = options?.toc ?? [];
 
     return (tree: HastNode) => {
@@ -153,30 +150,9 @@ function rehypeHeadingIds(options: { toc: TocItem[] }) {
                 node.tagName &&
                 /^h[1-4]$/.test(node.tagName)
             ) {
-                const level = Number(node.tagName[1]);
-                const rawText = stripMarkdownInline(getHastText(node));
-
-                // 按顺序匹配 level + 文本，避免偶发差异导致错位
-                let matchIndex = cursor;
-                while (
-                    matchIndex < toc.length &&
-                    (toc[matchIndex].level !== level ||
-                        toc[matchIndex].text !== rawText)
-                    ) {
-                    matchIndex += 1;
-                }
-
-                const item =
-                    matchIndex < toc.length
-                        ? toc[matchIndex]
-                        : toc[cursor] ?? null;
+                const item = toc[cursor];
 
                 if (item) {
-                    cursor =
-                        matchIndex < toc.length
-                            ? matchIndex + 1
-                            : cursor + 1;
-
                     let finalId = item.id;
                     let suffix = 2;
                     while (used.has(finalId)) {
@@ -187,6 +163,8 @@ function rehypeHeadingIds(options: { toc: TocItem[] }) {
 
                     node.properties = node.properties || {};
                     node.properties.id = finalId;
+
+                    cursor += 1;
                 }
             }
 
@@ -198,8 +176,6 @@ function rehypeHeadingIds(options: { toc: TocItem[] }) {
         visit(tree);
     };
 }
-
-/* ---------------- 复制 / 代码块 ---------------- */
 
 async function copyText(text: string): Promise<void> {
     if (navigator.clipboard?.writeText) {
@@ -320,8 +296,6 @@ function MarkdownImage({ node, src, alt, ...rest }: ImgProps) {
     );
 }
 
-/* ---------------- Markdown 渲染（memo 避免滚动重渲染） ---------------- */
-
 interface MarkdownContentProps {
     content: string;
     toc: TocItem[];
@@ -371,11 +345,12 @@ const MarkdownContent = memo(function MarkdownContent({
         };
     }, [onHeadingJump]);
 
-    const rehypePlugins = useMemo(
-        () => [
-            [rehypeHighlight, { detect: true, ignoreMissing: true }],
-            [rehypeHeadingIds, { toc }],
-        ],
+    const rehypePlugins = useMemo<RehypePluginsProp>(
+        () =>
+            [
+                [rehypeHighlight, { detect: true, ignoreMissing: true }],
+                [rehypeHeadingIds, { toc }],
+            ] as unknown as RehypePluginsProp,
         [toc],
     );
 
@@ -389,8 +364,6 @@ const MarkdownContent = memo(function MarkdownContent({
         </ReactMarkdown>
     );
 });
-
-/* ---------------- 文章详情页 ---------------- */
 
 const HEADER_OFFSET = 96;
 
@@ -484,7 +457,6 @@ export default function PostDetail() {
             window.scrollTo({ top: Math.max(0, top), behavior });
             setActiveTocId(id);
 
-            // 平滑滚动期间暂停 scroll-spy 覆盖高亮
             lockScrollSpyRef.current = true;
             if (unlockTimerRef.current !== undefined) {
                 window.clearTimeout(unlockTimerRef.current);
@@ -502,7 +474,6 @@ export default function PostDetail() {
         [],
     );
 
-    // 滚动监听：高亮当前目录项
     useEffect(() => {
         if (!post?.slug || toc.length === 0) return;
 
@@ -555,7 +526,6 @@ export default function PostDetail() {
         };
     }, [post?.slug, toc]);
 
-    // 左侧目录自动跟随：当前激活项超出可视区时，平滑滚动左侧目录
     useEffect(() => {
         if (!activeTocId) return;
 
@@ -592,7 +562,6 @@ export default function PostDetail() {
         }
     }, [activeTocId]);
 
-    // 支持带 hash 的初始定位
     useEffect(() => {
         if (!post?.slug || toc.length === 0) return;
 

@@ -66,21 +66,13 @@
 }
 
 @keyframes layerIn {
-  from {
-    opacity: 0;
-  }
-  to {
-    opacity: 1;
-  }
+  from { opacity: 0; }
+  to   { opacity: 1; }
 }
 
 @keyframes layerOut {
-  from {
-    opacity: 1;
-  }
-  to {
-    opacity: 0;
-  }
+  from { opacity: 1; }
+  to   { opacity: 0; }
 }
 
 /* ================= 星空 ================= */
@@ -99,12 +91,8 @@
 }
 
 @keyframes twinkle {
-  from {
-    transform: scale(0.85);
-  }
-  to {
-    transform: scale(1.15);
-  }
+  from { transform: scale(0.85); }
+  to   { transform: scale(1.15); }
 }
 
 /* ================= 山丘 ================= */
@@ -118,7 +106,7 @@
   display: block;
 }
 
-/* ================= 天体：滑动后渐隐（隐藏轨迹线） ================= */
+/* ================= 天体：太阳 / 月亮 ================= */
 .celestial {
   position: absolute;
   left: 0;
@@ -129,7 +117,6 @@
   will-change: offset-distance, opacity, transform;
 }
 
-/* 太阳：右侧 -> 顶部红框 */
 .sun {
   offset-path: var(--sun-arc);
   width: clamp(64px, 6.5vw, 108px);
@@ -146,10 +133,8 @@
   box-shadow:
           0 0 36px 10px rgba(255, 214, 70, 0.45),
           0 0 84px 24px rgba(255, 196, 0, 0.22);
-  animation: rideToTop 1320ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 
-/* 月亮：左侧 -> 顶部红框 */
 .moon {
   offset-path: var(--moon-arc);
   width: clamp(56px, 5.8vw, 96px);
@@ -164,27 +149,50 @@
   );
   box-shadow: 0 0 28px 8px rgba(203, 213, 225, 0.25);
   overflow: hidden;
-  animation: rideToTop 1320ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 
-@keyframes rideToTop {
+/* ---------- 升起：从弧线起点（底角）滑到顶部落点，渐显后保持 ---------- */
+.sunRise,
+.moonRise {
+  animation: riseToTop 900ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes riseToTop {
   0% {
     offset-distance: 0%;
     opacity: 0;
     transform: scale(0.82);
   }
-  12% {
-    opacity: 1;
-    transform: scale(1);
-  }
-  72% {
+  16% {
     opacity: 1;
     transform: scale(1);
   }
   100% {
     offset-distance: 100%;
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+/* ---------- 落下：从顶部落点滑回弧线起点，全程渐隐 ---------- */
+.sunSet,
+.moonSet {
+  animation: setToBottom 900ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes setToBottom {
+  0% {
+    offset-distance: 100%;
+    opacity: 1;
+    transform: scale(1);
+  }
+  55% {
+    opacity: 0.55;
+  }
+  100% {
+    offset-distance: 0%;
     opacity: 0;
-    transform: scale(0.62);
+    transform: scale(0.82);
   }
 }
 

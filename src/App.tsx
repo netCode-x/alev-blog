@@ -6,6 +6,7 @@ import About from '@/pages/About';
 import NotFound from '@/pages/NotFound';
 import Admin from "@/pages/Admin.tsx";
 import Login from "@/pages/Login.tsx";
+import Milestones from "@/pages/Milestones.tsx";
 
 export default function App() {
     return (
@@ -16,6 +17,7 @@ export default function App() {
                 <Route path="admin" element={<Admin/>}/>
                 <Route path="about" element={<About/>}/>
                 <Route path="/login" element={<Login/>}/>
+                <Route path="/milestones" element={<Milestones />} />
                 <Route path="*" element={<NotFound/>}/>
             </Route>
         </Routes>

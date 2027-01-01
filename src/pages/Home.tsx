@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import type { CSSProperties, FocusEvent } from 'react';
 import { Link } from 'react-router-dom';
 import PostCard, { getPostCover } from '@/components/PostCard';
-import { blogApi, type PostCardVO, type TagVO } from '@/api/blog';
+import { blogApi, type PostCardVO } from '@/api/blog';
 import styles from '@/pages/Home.module.scss';
 
 const PAGE_SIZE = 5;
@@ -120,6 +120,7 @@ function getUptime(start: Date) {
         years -= 1;
         months += 12;
     }
+    if (days < 0) days = 0;
 
     return { totalDays, years, months, days };
 }
@@ -345,8 +346,6 @@ const METEORS = [
 ];
 
 export default function Home() {
-    const [keyword, setKeyword] = useState('');
-    const [activeTag, setActiveTag] = useState<string | null>(null);
     const [currentPage, setCurrentPage] = useState(1);
 
     const [posts, setPosts] = useState<PostCardVO[]>([]);
@@ -354,7 +353,6 @@ export default function Home() {
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState<string | null>(null);
 
-    const [tags, setTags] = useState<TagVO[]>([]);
     const [authorPicks, setAuthorPicks] = useState<PostCardVO[]>([]);
     const [randomPicks, setRandomPicks] = useState<PostCardVO[]>([]);
 
@@ -365,41 +363,42 @@ export default function Home() {
 
     useEffect(() => {
         let cancelled = false;
-        const timer = window.setTimeout(async () => {
-            setLoading(true);
-            setError(null);
-            try {
-                const data = await blogApi.posts({
-                    keyword: keyword.trim(),
-                    tag: activeTag ?? undefined,
-                    page: currentPage,
-                    pageSize: PAGE_SIZE,
-                });
-                if (!cancelled) {
-                    setPosts(data.list);
-                    setTotal(data.total);
-                }
-            } catch (e) {
-                if (!cancelled) {
-                    setError(e instanceof Error ? e.message : '文章加载失败');
-                    setPosts([]);
-                    setTotal(0);
-                }
-            } finally {
+
+        setLoading(true);
+        setError(null);
+
+        blogApi
+            .posts({
+                page: currentPage,
+                pageSize: PAGE_SIZE,
+            })
+            .then(data => {
+                if (cancelled) return;
+                setPosts(data.list);
+                setTotal(data.total);
+            })
+            .catch(e => {
+                if (cancelled) return;
+                setError(e instanceof Error ? e.message : '文章加载失败');
+                setPosts([]);
+                setTotal(0);
+            })
+            .finally(() => {
                 if (!cancelled) setLoading(false);
-            }
-        }, keyword.trim() ? 300 : 0);
+            });
 
         return () => {
             cancelled = true;
-            window.clearTimeout(timer);
         };
-    }, [keyword, activeTag, currentPage]);
+    }, [currentPage]);
 
     useEffect(() => {
-        blogApi.tags().then(setTags).catch(() => {});
-        blogApi.authorPicks(4).then(setAuthorPicks).catch(() => {});
-        blogApi.randomPicks(3).then(setRandomPicks).catch(() => {});
+        blogApi.authorPicks(4).then(setAuthorPicks).catch(e => {
+            if (import.meta.env.DEV) console.warn('[authorPicks] 加载失败', e);
+        });
+        blogApi.randomPicks(3).then(setRandomPicks).catch(e => {
+            if (import.meta.env.DEV) console.warn('[randomPicks] 加载失败', e);
+        });
     }, []);
 
     useEffect(() => {
@@ -458,15 +457,13 @@ export default function Home() {
         return () => window.clearInterval(timer);
     }, []);
 
-    const allTags = tags.map(t => t.name);
     const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
-    const isFiltering = Boolean(keyword.trim()) || activeTag !== null;
 
     const handleRefreshRandom = async () => {
         try {
             setRandomPicks(await blogApi.randomPicks(3));
-        } catch {
-            // 忽略
+        } catch (e) {
+            if (import.meta.env.DEV) console.warn('[randomPicks] 刷新失败', e);
         }
     };
 
@@ -549,72 +546,6 @@ export default function Home() {
             </section>
 
             <section className={styles.bentoGrid}>
-                <section className={styles.homeToolbar} aria-label="文章搜索与标签筛选">
-                    <div className={styles.toolbarTop}>
-                        <div className={styles.homeSearchBox}>
-                            <svg className={styles.searchIcon} viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                                <circle cx="11" cy="11" r="7" />
-                                <path d="m20 20-3.5-3.5" />
-                            </svg>
-                            <input
-                                className={styles.homeSearch}
-                                type="search"
-                                placeholder="搜索标题、摘要或标签…"
-                                aria-label="搜索文章"
-                                value={keyword}
-                                onChange={e => {
-                                    setKeyword(e.target.value);
-                                    setCurrentPage(1);
-                                }}
-                            />
-                            {keyword && (
-                                <button
-                                    type="button"
-                                    className={styles.clearSearchBtn}
-                                    onClick={() => {
-                                        setKeyword('');
-                                        setCurrentPage(1);
-                                    }}
-                                    aria-label="清空搜索词"
-                                >
-                                    ×
-                                </button>
-                            )}
-                        </div>
-                        <span className={styles.resultCount} aria-live="polite">
-                            {isFiltering ? `筛选到 ${total} 篇` : `共 ${total} 篇文章`}
-                        </span>
-                    </div>
-
-                    <div className={styles.homeTags} role="group" aria-label="按标签筛选">
-                        <button
-                            type="button"
-                            aria-pressed={activeTag === null}
-                            className={activeTag === null ? `${styles.homeTag} ${styles.isActive}` : styles.homeTag}
-                            onClick={() => {
-                                setActiveTag(null);
-                                setCurrentPage(1);
-                            }}
-                        >
-                            全部
-                        </button>
-                        {allTags.map(tag => (
-                            <button
-                                key={tag}
-                                type="button"
-                                aria-pressed={activeTag === tag}
-                                className={activeTag === tag ? `${styles.homeTag} ${styles.isActive}` : styles.homeTag}
-                                onClick={() => {
-                                    setActiveTag(activeTag === tag ? null : tag);
-                                    setCurrentPage(1);
-                                }}
-                            >
-                                #{tag}
-                            </button>
-                        ))}
-                    </div>
-                </section>
-
                 <div
                     className={styles.cloudCard}
                     role="region"
@@ -700,7 +631,7 @@ export default function Home() {
                         ) : posts.length > 0 ? (
                             posts.map(post => <PostCard key={post.slug} post={post} />)
                         ) : (
-                            <p className={styles.homeEmpty}>没有找到匹配的文章，换个关键词试试～</p>
+                            <p className={styles.homeEmpty}>暂无文章～</p>
                         )}
                     </section>
 
@@ -761,19 +692,33 @@ export default function Home() {
                             <span className={styles.sidebarIcon} aria-hidden="true">🔥</span>
                             <h3 className={styles.sidebarCardTitle}>作者推荐</h3>
                         </div>
-                        <div className={styles.coverCardList}>
-                            {authorPicks.map((post, index) => (
-                                <Link key={post.slug} to={`/post/${post.slug}`} className={styles.coverCard}>
-                                    <img src={getPostCover(post)} alt={post.title} className={styles.coverCardImg} loading="lazy" />
-                                    <span className={styles.rankBadge} style={{ background: rankColors[index % rankColors.length] }}>
-                                        {index + 1}
-                                    </span>
-                                    <div className={styles.coverCardOverlay}>
-                                        <span className={styles.coverCardTitle}>{post.title}</span>
-                                    </div>
-                                </Link>
-                            ))}
-                        </div>
+                        {authorPicks.length > 0 ? (
+                            <div className={styles.coverCardList}>
+                                {authorPicks.map((post, index) => (
+                                    <Link key={post.slug} to={`/post/${post.slug}`} className={styles.coverCard}>
+                                        <img src={getPostCover(post)} alt={post.title} className={styles.coverCardImg} loading="lazy" />
+                                        <span className={styles.rankBadge} style={{ background: rankColors[index % rankColors.length] }}>
+                                            {index + 1}
+                                        </span>
+                                        <div className={styles.coverCardOverlay}>
+                                            <span className={styles.coverCardTitle}>{post.title}</span>
+                                        </div>
+                                    </Link>
+                                ))}
+                            </div>
+                        ) : (
+                            <p
+                                style={{
+                                    margin: 'auto 0',
+                                    padding: '20px 0',
+                                    textAlign: 'center',
+                                    color: 'var(--text-soft)',
+                                    fontSize: '0.78rem',
+                                }}
+                            >
+                                暂无推荐
+                            </p>
+                        )}
                     </section>
 
                     <section className={styles.sidebarCard}>
@@ -784,16 +729,30 @@ export default function Home() {
                                 换一批
                             </button>
                         </div>
-                        <div className={styles.coverCardList}>
-                            {randomPicks.map(post => (
-                                <Link key={post.slug} to={`/post/${post.slug}`} className={styles.coverCard}>
-                                    <img src={getPostCover(post)} alt={post.title} className={styles.coverCardImg} loading="lazy" />
-                                    <div className={styles.coverCardOverlay}>
-                                        <span className={styles.coverCardTitle}>{post.title}</span>
-                                    </div>
-                                </Link>
-                            ))}
-                        </div>
+                        {randomPicks.length > 0 ? (
+                            <div className={styles.coverCardList}>
+                                {randomPicks.map(post => (
+                                    <Link key={post.slug} to={`/post/${post.slug}`} className={styles.coverCard}>
+                                        <img src={getPostCover(post)} alt={post.title} className={styles.coverCardImg} loading="lazy" />
+                                        <div className={styles.coverCardOverlay}>
+                                            <span className={styles.coverCardTitle}>{post.title}</span>
+                                        </div>
+                                    </Link>
+                                ))}
+                            </div>
+                        ) : (
+                            <p
+                                style={{
+                                    margin: 'auto 0',
+                                    padding: '20px 0',
+                                    textAlign: 'center',
+                                    color: 'var(--text-soft)',
+                                    fontSize: '0.78rem',
+                                }}
+                            >
+                                暂无推荐
+                            </p>
+                        )}
                     </section>
 
                     <section className={styles.sidebarCard}>

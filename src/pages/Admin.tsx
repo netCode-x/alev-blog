@@ -37,6 +37,11 @@ const EMPTY_FORM: PostSaveRequest = {
     tagIds: [],
 };
 
+type PostCardWithFlags = PostCardVO & {
+    featured?: boolean;
+    pinned?: boolean;
+};
+
 export default function Admin() {
     const { user, logout } = useAuth();
     const navigate = useNavigate();
@@ -46,6 +51,7 @@ export default function Admin() {
     const [total, setTotal] = useState(0);
     const [page, setPage] = useState(1);
     const [keyword, setKeyword] = useState('');
+    const [debouncedKeyword, setDebouncedKeyword] = useState('');
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState<string | null>(null);
 
@@ -60,23 +66,35 @@ export default function Admin() {
         if (!user) navigate('/login', { replace: true });
     }, [user, navigate]);
 
+    useEffect(() => {
+        const timer = window.setTimeout(() => {
+            setDebouncedKeyword(keyword.trim());
+        }, 300);
+        return () => window.clearTimeout(timer);
+    }, [keyword]);
+
     const loadList = useCallback(async () => {
         setLoading(true);
         setError(null);
         try {
             const data = await adminApi.list({
-                keyword: keyword.trim(),
+                keyword: debouncedKeyword,
                 page,
                 pageSize: PAGE_SIZE,
             });
             setPosts(data.list);
             setTotal(data.total);
+
+            const maxPage = Math.max(1, Math.ceil(data.total / PAGE_SIZE));
+            if (page > maxPage) {
+                setPage(maxPage);
+            }
         } catch (e) {
             setError(e instanceof Error ? e.message : '加载失败');
         } finally {
             setLoading(false);
         }
-    }, [keyword, page]);
+    }, [debouncedKeyword, page]);
 
     useEffect(() => {
         if (!user || view !== 'list') return;
@@ -103,17 +121,42 @@ export default function Admin() {
         try {
             const detail: PostDetailVO = await adminApi.detail(post.id);
 
+            let currentTags = tags;
+            if (currentTags.length === 0) {
+                currentTags = await blogApi.tags().catch(() => []);
+                if (currentTags.length > 0) setTags(currentTags);
+            }
+            let currentCategories = categories;
+            if (currentCategories.length === 0) {
+                currentCategories = await blogApi.categories().catch(() => []);
+                if (currentCategories.length > 0) setCategories(currentCategories);
+            }
+
             const tagIds =
                 detail.tagIds ??
                 (detail.tags ?? [])
-                    .map(name => tags.find(t => t.name === name)?.id)
+                    .map(name => currentTags.find(t => t.name === name)?.id)
                     .filter((id): id is number => typeof id === 'number');
 
             const categoryId =
                 detail.categoryId ??
                 (detail.category
-                    ? categories.find(c => c.name === detail.category)?.id ?? null
+                    ? currentCategories.find(c => c.name === detail.category)?.id ?? null
                     : null);
+
+            const postFlags = post as PostCardWithFlags;
+            const featured =
+                typeof detail.featured === 'boolean'
+                    ? detail.featured
+                    : typeof postFlags.featured === 'boolean'
+                        ? postFlags.featured
+                        : false;
+            const pinned =
+                typeof detail.pinned === 'boolean'
+                    ? detail.pinned
+                    : typeof postFlags.pinned === 'boolean'
+                        ? postFlags.pinned
+                        : false;
 
             setEditingId(detail.id);
             setForm({
@@ -124,8 +167,8 @@ export default function Admin() {
                 coverUrl: detail.cover ?? '',
                 readingTime: detail.readingTime,
                 status: (detail.status as PostSaveRequest['status']) ?? 'PUBLISHED',
-                featured: detail.featured ?? false,
-                pinned: detail.pinned ?? false,
+                featured,
+                pinned,
                 categoryId,
                 tagIds,
             });
@@ -166,7 +209,14 @@ export default function Admin() {
         if (!window.confirm(`确定要删除文章《${title}》吗？`)) return;
         try {
             await adminApi.remove(id);
-            await loadList();
+
+            const nextTotal = Math.max(0, total - 1);
+            const nextTotalPages = Math.max(1, Math.ceil(nextTotal / PAGE_SIZE));
+            if (page > nextTotalPages) {
+                setPage(nextTotalPages);
+            } else {
+                await loadList();
+            }
         } catch (e) {
             alert(e instanceof Error ? e.message : '删除失败');
         }

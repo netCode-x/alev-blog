@@ -61,6 +61,7 @@
 
 .tableContainer {
   overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
 }
 
 .table {
@@ -79,21 +80,25 @@
     font-weight: 600;
     color: var(--text-soft);
     font-size: 0.9rem;
+    white-space: nowrap;
   }
 
   td {
     font-size: 0.95rem;
+    vertical-align: middle;
   }
 
   .titleCell {
     font-weight: 600;
     color: var(--primary);
+    word-break: break-word;
   }
 }
 
 .actions {
   display: flex;
   gap: 8px;
+  flex-wrap: nowrap;
 
   button {
     background: transparent;
@@ -103,6 +108,7 @@
     color: var(--primary);
     padding: 5px 10px;
     border-radius: 8px;
+    white-space: nowrap;
     transition: background $transition, border-color $transition;
 
     &:hover {
@@ -177,6 +183,7 @@
     font-family: inherit;
     font-size: 0.95rem;
     outline: none;
+    box-sizing: border-box;
     transition: border-color $transition, box-shadow $transition;
 
     &:focus {
@@ -201,6 +208,7 @@
   flex-direction: row;
   gap: 16px;
   align-items: center;
+  flex-wrap: wrap;
 
   label {
     display: inline-flex;
@@ -276,13 +284,118 @@
 
 @include sm-down {
   .admin {
-    padding: 24px 18px;
+    padding: 20px 14px;
     margin: 16px auto 40px;
+    border-radius: 18px;
   }
 
   .header {
     flex-direction: column;
-    align-items: flex-start;
+    align-items: stretch;
     gap: 12px;
+    margin-bottom: 20px;
+    padding-bottom: 16px;
+
+    h1 {
+      font-size: 1.25rem;
+    }
+
+    > div {
+      width: 100%;
+
+      input {
+        flex: 1 1 auto;
+        min-width: 0;
+        width: 100%;
+      }
+    }
+
+    input {
+      height: 38px;
+    }
+
+    button:not(.btn) {
+      height: 38px;
+    }
+  }
+
+  .table {
+    th,
+    td {
+      padding: 12px 10px;
+      font-size: 0.86rem;
+    }
+
+    th {
+      font-size: 0.8rem;
+    }
+
+    th:nth-child(3),
+    td:nth-child(3),
+    th:nth-child(4),
+    td:nth-child(4),
+    th:nth-child(5),
+    td:nth-child(5),
+    th:nth-child(6),
+    td:nth-child(6) {
+      display: none;
+    }
+
+    .actions {
+      flex-direction: column;
+      gap: 4px;
+      align-items: flex-start;
+
+      button {
+        padding: 4px 8px;
+        font-size: 0.82rem;
+      }
+    }
+
+    td[colspan] {
+      padding: 28px 10px;
+      text-align: center;
+    }
+  }
+
+  .tableContainer {
+    overflow-x: auto;
+  }
+
+  .pagination {
+    button {
+      padding: 7px 12px;
+      font-size: 0.82rem;
+    }
+  }
+
+  .editForm {
+    gap: 16px;
+  }
+
+  .formGroup {
+    input,
+    textarea,
+    select {
+      padding: 10px 12px;
+      font-size: 0.92rem;
+      font-size: 16px; /* 防止 iOS Safari 聚焦时自动缩放 */
+    }
+
+    label {
+      font-size: 0.86rem;
+    }
+  }
+
+  .checkboxRow {
+    gap: 12px;
+  }
+
+  .formActions {
+    margin-top: 12px;
+
+    button {
+      width: 100%;
+    }
   }
 }

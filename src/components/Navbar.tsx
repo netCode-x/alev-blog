@@ -60,8 +60,7 @@ export default function Navbar() {
     const { pathname } = useLocation();
     const navigate = useNavigate();
 
-    const isHome = pathname === '/';
-    const [scrolled, setScrolled] = useState(false);
+    const [isOverHero, setIsOverHero] = useState(false);
     const [openNavMenu, setOpenNavMenu] = useState<string | null>(null);
     const [transitionMode, setTransitionMode] = useState<'to-dark' | 'to-light' | null>(null);
     const [authOpen, setAuthOpen] = useState(false);
@@ -154,12 +153,47 @@ export default function Navbar() {
         });
     }, []);
 
+    /* ===== 深色 Hero / 深色整页时，导航栏透明白字 ===== */
     useEffect(() => {
-        const onScroll = () => setScrolled(window.scrollY > 40);
-        onScroll();
-        window.addEventListener('scroll', onScroll, { passive: true });
-        return () => window.removeEventListener('scroll', onScroll);
-    }, []);
+        const updateNavState = () => {
+            const y = window.scrollY;
+
+            if (pathname === '/') {
+                setIsOverHero(y <= 40);
+                return;
+            }
+
+            // 里程碑整页为深色背景，始终透明
+            if (pathname === '/milestones') {
+                setIsOverHero(true);
+                return;
+            }
+
+            if (pathname === '/about') {
+                const hero = document.getElementById('about-hero');
+                if (hero) {
+                    const rect = hero.getBoundingClientRect();
+                    setIsOverHero(rect.top <= 80 && rect.bottom > 64);
+                } else {
+                    setIsOverHero(true);
+                }
+                return;
+            }
+
+            setIsOverHero(false);
+        };
+
+        updateNavState();
+        const rafId = window.requestAnimationFrame(updateNavState);
+
+        window.addEventListener('scroll', updateNavState, { passive: true });
+        window.addEventListener('resize', updateNavState, { passive: true });
+        return () => {
+            window.cancelAnimationFrame(rafId);
+            window.removeEventListener('scroll', updateNavState);
+            window.removeEventListener('resize', updateNavState);
+        };
+    }, [pathname]);
 
     useEffect(() => {
         const handleClickOutside = (event: MouseEvent) => {
@@ -300,7 +334,7 @@ export default function Navbar() {
         navigate('/');
     };
 
-    const isTransparent = isHome && !scrolled;
+    const isTransparent = isOverHero;
 
     return (
         <>
@@ -453,10 +487,7 @@ export default function Navbar() {
                         <div className={styles.userArea}>
                             {user ? (
                                 <>
-                                    <NavLink
-                                        to="/admin"
-                                        className={styles.userBtn}
-                                    >
+                                    <NavLink to="/admin" className={styles.userBtn}>
                                         管理
                                     </NavLink>
                                     <button
@@ -647,14 +678,10 @@ export default function Navbar() {
                                         >
                                             <div className={styles.searchResultMain}>
                                                 <div className={styles.searchResultTitleRow}>
-                                                    <span
-                                                        className={styles.searchResultTitle}
-                                                    >
+                                                    <span className={styles.searchResultTitle}>
                                                         {highlightText(post.title, query)}
                                                     </span>
-                                                    <span
-                                                        className={styles.searchResultMeta}
-                                                    >
+                                                    <span className={styles.searchResultMeta}>
                                                         约 {post.readingTime} 分钟
                                                     </span>
                                                 </div>
@@ -668,9 +695,7 @@ export default function Navbar() {
                                                         {post.tags.map(tag => (
                                                             <span
                                                                 key={tag}
-                                                                className={
-                                                                    styles.searchResultTag
-                                                                }
+                                                                className={styles.searchResultTag}
                                                             >
                                                                 #{highlightText(tag, query)}
                                                             </span>
@@ -679,10 +704,7 @@ export default function Navbar() {
                                                 )}
                                             </div>
 
-                                            <span
-                                                className={styles.searchResultArrow}
-                                                aria-hidden="true"
-                                            >
+                                            <span className={styles.searchResultArrow} aria-hidden="true">
                                                 ↵
                                             </span>
                                         </Link>
@@ -694,15 +716,10 @@ export default function Navbar() {
                                 normalizedQuery &&
                                 searchResults.length === 0 && (
                                     <div className={styles.searchEmpty}>
-                                        <span
-                                            className={styles.searchEmptyIcon}
-                                            aria-hidden="true"
-                                        >
+                                        <span className={styles.searchEmptyIcon} aria-hidden="true">
                                             🔍
                                         </span>
-                                        <p>
-                                            没有找到与「{query.trim()}」相关的文章
-                                        </p>
+                                        <p>没有找到与「{query.trim()}」相关的文章</p>
                                         <button
                                             type="button"
                                             className={styles.searchEmptyReset}

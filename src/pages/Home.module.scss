@@ -165,7 +165,7 @@
   &::before {
     content: '';
     position: absolute;
-    right: -4px;
+    left: -4px;
     top: 50%;
     width: 6px;
     height: 6px;
@@ -401,7 +401,7 @@
   100% { transform: translateX(0); }
 }
 
-/* ================= 顶部通栏：搜索 + 标签 + Bento 双卡片 ================= */
+/* ================= 顶部通栏：Bento 双卡片 ================= */
 .bentoGrid {
   position: relative;
   z-index: 8;
@@ -414,157 +414,6 @@
   padding: 0 20px;
   align-items: stretch;
   box-sizing: border-box;
-}
-
-.homeToolbar {
-  grid-column: 1 / -1;
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  padding: 14px 16px;
-  background: var(--bg);
-  border: 1px solid var(--border);
-  border-radius: 18px;
-  box-shadow: 0 10px 26px rgba(15, 23, 42, 0.055);
-  box-sizing: border-box;
-}
-
-.toolbarTop {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  min-width: 0;
-}
-
-.homeSearchBox {
-  position: relative;
-  flex: 1;
-  min-width: 0;
-  display: flex;
-  align-items: center;
-}
-
-.searchIcon {
-  position: absolute;
-  left: 14px;
-  color: var(--text-soft);
-  pointer-events: none;
-  flex-shrink: 0;
-}
-
-.homeSearch {
-  width: 100%;
-  height: 42px;
-  padding: 0 40px 0 40px;
-  font-size: 0.9rem;
-  color: var(--text);
-  background: var(--bg-soft);
-  border: 1px solid var(--border);
-  border-radius: 12px;
-  outline: none;
-  box-sizing: border-box;
-  transition: border-color $transition, box-shadow $transition, background-color $transition;
-
-  &::placeholder {
-    color: var(--text-soft);
-  }
-
-  &::-webkit-search-cancel-button,
-  &::-webkit-search-decoration {
-    -webkit-appearance: none;
-    appearance: none;
-  }
-
-  &::-ms-clear {
-    display: none;
-  }
-
-  &:focus {
-    background: var(--bg);
-    border-color: var(--primary);
-    box-shadow: 0 0 0 3px var(--primary-soft);
-  }
-}
-
-.clearSearchBtn {
-  position: absolute;
-  right: 10px;
-  width: 22px;
-  height: 22px;
-  display: grid;
-  place-items: center;
-  border: none;
-  border-radius: 50%;
-  background: rgba(148, 163, 184, 0.22);
-  color: var(--text-soft);
-  font-size: 14px;
-  line-height: 1;
-  cursor: pointer;
-  transition: background-color $transition, color $transition;
-
-  &:hover {
-    background: rgba(148, 163, 184, 0.35);
-    color: var(--text);
-  }
-
-  &:focus-visible {
-    outline: 2px solid var(--primary);
-    outline-offset: 2px;
-  }
-}
-
-.resultCount {
-  flex-shrink: 0;
-  font-size: 0.8rem;
-  color: var(--text-soft);
-  white-space: nowrap;
-  user-select: none;
-}
-
-.homeTags {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  align-items: center;
-  gap: 8px;
-}
-
-.homeTag {
-  flex-shrink: 0;
-  padding: 5px 12px;
-  font-size: 0.8rem;
-  line-height: 1.2;
-  color: var(--text-soft);
-  background: var(--bg-soft);
-  border: 1px solid var(--border);
-  border-radius: 999px;
-  cursor: pointer;
-  white-space: nowrap;
-  transition: all $transition;
-
-  &:hover {
-    color: var(--text);
-    border-color: var(--text-soft);
-    background: var(--bg);
-  }
-
-  &:focus-visible {
-    outline: 2px solid var(--primary);
-    outline-offset: 2px;
-  }
-
-  &.isActive {
-    color: #fff;
-    background: var(--primary);
-    border-color: var(--primary);
-    box-shadow: 0 4px 10px rgba(59, 130, 246, 0.22);
-
-    &:hover {
-      color: #fff;
-      background: var(--primary);
-      border-color: var(--primary);
-    }
-  }
 }
 
 .cloudCard {
@@ -873,7 +722,6 @@
   gap: 12px;
 }
 
-/* 所有卡片按比例分担剩余高度，避免最后一张单独拉伸或超出 */
 .sidebarCard {
   flex: 1 1 auto;
   display: flex;
@@ -951,7 +799,6 @@
   filter: drop-shadow(0 6px 14px rgba(59, 130, 246, 0.18));
 }
 
-/* 指针围绕表盘中心 (32, 35) 旋转 */
 .clockHandHour,
 .clockHandMinute,
 .clockHandSecond {
@@ -1288,43 +1135,6 @@
 
   .bentoGrid {
     margin-top: 14px;
-  }
-
-  .homeToolbar {
-    padding: 12px;
-    gap: 10px;
-    border-radius: 16px;
-  }
-
-  .toolbarTop {
-    gap: 8px;
-  }
-
-  .homeSearch {
-    height: 40px;
-    padding: 0 36px 0 36px;
-    font-size: 0.86rem;
-  }
-
-  .searchIcon {
-    left: 12px;
-  }
-
-  .clearSearchBtn {
-    right: 8px;
-  }
-
-  .resultCount {
-    font-size: 0.74rem;
-  }
-
-  .homeTags {
-    gap: 6px;
-  }
-
-  .homeTag {
-    padding: 4px 10px;
-    font-size: 0.76rem;
   }
 
   .cloudCard {

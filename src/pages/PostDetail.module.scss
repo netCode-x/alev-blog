@@ -159,8 +159,8 @@
   box-sizing: border-box;
 }
 
-/* 左侧目录 180px + 44px 间距 + 右侧正文约 890px */
 .detailLayout {
+  /* 注意：不要加 overflow: hidden，会让 sticky 目录失效 */
   display: grid;
   grid-template-columns: var(--toc-width) minmax(0, 1fr);
   gap: var(--detail-gap);
@@ -281,7 +281,6 @@
   font-size: 12px;
 }
 
-/* 浅蓝圆角底 + 左侧蓝条强调 */
 .tocLinkActive {
   color: var(--primary) !important;
   font-weight: 600;
@@ -523,7 +522,11 @@
     font-weight: 600;
   }
 
-  :not(pre) > code {
+  /* 行内代码：仅针对常见文本容器，避免表格内的 chip 样式 */
+  p > code,
+  li > code,
+  blockquote > code,
+  > code {
     padding: 0.15em 0.45em;
     font-family: 'JetBrains Mono', 'Fira Code', Consolas, monospace;
     font-size: 0.88em;
@@ -532,6 +535,18 @@
     border: 1px solid var(--border);
     border-radius: 6px;
   }
+
+  /* 表格内的行内代码：降级为轻量 chip */
+  th > code,
+  td > code {
+    padding: 0.1em 0.35em;
+    font-family: 'JetBrains Mono', 'Fira Code', Consolas, monospace;
+    font-size: 0.88em;
+    color: var(--text);
+    background: rgba(148, 163, 184, 0.14);
+    border: none;
+    border-radius: 4px;
+  }
 }
 
 /* 正文标题锚点 */
@@ -539,7 +554,8 @@
   position: relative;
   scroll-margin-top: 96px;
 
-  &:hover .headingAnchor {
+  &:hover .headingAnchor,
+  &:focus-within .headingAnchor {
     opacity: 1;
   }
 }
@@ -556,6 +572,20 @@
 
   &:hover {
     color: var(--primary);
+  }
+
+  &:focus-visible {
+    opacity: 1;
+    outline: 2px solid var(--primary);
+    outline-offset: 2px;
+    border-radius: 4px;
+  }
+}
+
+/* 触屏设备没有 hover，保留弱提示 */
+@media (hover: none) {
+  .headingAnchor {
+    opacity: 0.35;
   }
 }
 
@@ -648,7 +678,6 @@
   }
 }
 
-/* 读屏专用提示 */
 .srOnly {
   position: absolute;
   width: 1px;
